@@ -1,0 +1,50 @@
+#include <ESP8266WiFi.h>
+#include <espnow.h>
+
+typedef struct struct_message {
+  int pulse;
+  int ax;
+  int ay;
+  int az;
+  int button;
+} struct_message;
+
+struct_message incomingData;
+
+void OnDataRecv(uint8_t * mac, uint8_t *incomingDataRaw, uint8_t len) {
+  memcpy(&incomingData, incomingDataRaw, sizeof(incomingData));
+
+  Serial.println("----- Data Received -----");
+  Serial.print("Pulse: ");
+  Serial.println(incomingData.pulse);
+
+  Serial.print("Accel X: ");
+  Serial.print(incomingData.ax);
+  Serial.print(" | Y: ");
+  Serial.print(incomingData.ay);
+  Serial.print(" | Z: ");
+  Serial.println(incomingData.az);
+
+  Serial.print("Button: ");
+  if (incomingData.button == 0)
+    Serial.println("Pressed");
+  else
+    Serial.println("Not Pressed");
+
+  Serial.println("--------------------------");
+}
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.mode(WIFI_STA);
+
+  if (esp_now_init() != 0) {
+    Serial.println("ESP-NOW Init Failed");
+    return;
+  }
+
+  esp_now_set_self_role(ESP_NOW_ROLE_SLAVE);
+  esp_now_register_recv_cb(OnDataRecv);
+}
+
+void loop() {}
